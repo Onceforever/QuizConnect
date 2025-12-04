@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Quiz Master</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;700;900&display=swap" rel="stylesheet">
+</head>
+
+<body>
+    <div id="app">
+        <!-- Landing Screen -->
+        <section id="landing-screen" class="screen active">
+            <h1 class="logo">QUIZ MASTER</h1>
+            <div class="actions">
+                <button id="btn-host" class="btn primary">Host a Game</button>
+                <button id="btn-join" class="btn secondary">Join Game</button>
+            </div>
+        </section>
+
+        <!-- Host: Quiz Editor -->
+        <section id="host-editor-screen" class="screen">
+            <header>
+                <h2>Create Your Quiz</h2>
+                <button id="btn-start-lobby" class="btn success">Start Lobby</button>
+            </header>
+            <div class="question-list" id="question-list">
+                <!-- Questions will be injected here -->
+            </div>
+            <button id="btn-add-question" class="btn dashed">+ Add Question</button>
+        </section>
+
+        <!-- Host: Lobby -->
+        <section id="host-lobby-screen" class="screen">
+            <div class="lobby-info">
+                <h2>Join at: <span id="join-url">...</span></h2>
+                <div id="qrcode"></div>
+                <p>Waiting for players...</p>
+            </div>
+            <div class="player-grid" id="lobby-player-list">
+                <!-- Players -->
+            </div>
+            <button id="btn-start-game" class="btn primary" disabled>Start Game</button>
+        </section>
+
+        <!-- Host: Game Question -->
+        <section id="host-game-screen" class="screen">
+            <div class="timer-bar">
+                <div id="timer-fill"></div>
+            </div>
+            <div class="question-display">
+                <h2 id="current-question-text">Question?</h2>
+                <div class="image-placeholder" id="question-image" style="display:none;"></div>
+            </div>
+            <div class="answers-grid">
+                <div class="answer-card red">
+                    <span class="shape">▲</span>
+                    <span id="ans-text-0">Answer 1</span>
+                </div>
+                <div class="answer-card blue">
+                    <span class="shape">◆</span>
+                    <span id="ans-text-1">Answer 2</span>
+                </div>
+                <div class="answer-card yellow">
+                    <span class="shape">●</span>
+                    <span id="ans-text-2">Answer 3</span>
+                </div>
+                <div class="answer-card green">
+                    <span class="shape">■</span>
+                    <span id="ans-text-3">Answer 4</span>
+                </div>
+            </div>
+            <div class="status-bar">
+                <span>Answers: <b id="answer-count">0</b></span>
+            </div>
+        </section>
+
+        <!-- Host: Results -->
+        <section id="host-result-screen" class="screen">
+            <h2>Results</h2>
+            <div class="chart" id="result-chart">
+                <!-- Bars for each answer -->
+            </div>
+            <div class="leaderboard" id="leaderboard">
+                <!-- Top players -->
+            </div>
+            <button id="btn-next-question" class="btn primary">Next</button>
+        </section>
+
+        <!-- Player: Join -->
+        <section id="player-join-screen" class="screen">
+            <h1>Join Game</h1>
+            <input type="text" id="player-name" placeholder="Enter Nickname" maxlength="15">
+            <input type="text" id="game-id-input" placeholder="Game PIN (if needed)">
+            <button id="btn-player-connect" class="btn primary">Go!</button>
+        </section>
+
+        <!-- Player: Waiting -->
+        <section id="player-waiting-screen" class="screen">
+            <h2>You're in!</h2>
+            <p>See your name on screen?</p>
+            <div class="loader"></div>
+        </section>
+
+        <!-- Player: Game Controller -->
+        <section id="player-game-screen" class="screen">
+            <div class="controller-grid">
+                <button class="ctrl-btn red" data-idx="0">▲</button>
+                <button class="ctrl-btn blue" data-idx="1">◆</button>
+                <button class="ctrl-btn yellow" data-idx="2">●</button>
+                <button class="ctrl-btn green" data-idx="3">■</button>
+            </div>
+        </section>
+
+        <!-- Player: Feedback -->
+        <section id="player-feedback-screen" class="screen">
+            <div id="feedback-message">Correct!</div>
+            <div id="feedback-score">+ 100</div>
+        </section>
+    </div>
+
+    <!-- Modal for Editing Question -->
+    <div id="editor-modal" class="modal hidden">
+        <div class="modal-content">
+            <h3>Edit Question</h3>
+            <input type="text" id="edit-q-text" placeholder="Question Text">
+            <div class="edit-answers">
+                <div class="input-group red">
+                    <span>▲</span>
+                    <input type="text" id="edit-a-0" placeholder="Answer 1">
+                    <input type="radio" name="correct-ans" value="0">
+                </div>
+                <div class="input-group blue">
+                    <span>◆</span>
+                    <input type="text" id="edit-a-1" placeholder="Answer 2">
+                    <input type="radio" name="correct-ans" value="1">
+                </div>
+                <div class="input-group yellow">
+                    <span>●</span>
+                    <input type="text" id="edit-a-2" placeholder="Answer 3">
+                    <input type="radio" name="correct-ans" value="2">
+                </div>
+                <div class="input-group green">
+                    <span>■</span>
+                    <input type="text" id="edit-a-3" placeholder="Answer 4">
+                    <input type="radio" name="correct-ans" value="3">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button id="btn-cancel-edit" class="btn secondary">Cancel</button>
+                <button id="btn-save-edit" class="btn primary">Save</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+
+</html>
